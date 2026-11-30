@@ -9,6 +9,7 @@ The project uses a single rules configuration to manage:
 - Inbox retention
 - Automatic archiving
 - Email retention and cleanup
+- Automatic read-status management
 - Known message formats
 - Anomaly detection
 - Rule discovery
@@ -52,6 +53,7 @@ gmail-maintenance/
 ├── gmailUtils.gs
 ├── organizer.gs
 ├── cleanup.gs
+├── markRead.gs
 ├── anomalyDetector.gs
 ├── nativeFilterSync.gs
 ├── nativeFilterAudit.gs
@@ -89,6 +91,10 @@ Applies current rule labels to existing mail and removes managed labels that hav
 ### `cleanup.gs`
 
 Archives and moves recognized mail to Trash according to the lifecycle configured for each rule.
+
+### `markRead.gs`
+
+Marks eligible unread messages as read according to the optional `readAfterDays` property on each rule. It operates on individual messages rather than entire threads.
 
 ### `anomalyDetector.gs`
 
@@ -128,6 +134,22 @@ suggestNextRule.gs
 Copy the corresponding source from this repository into each file.
 
 The default `Code.gs` file can be deleted.
+
+The project files now include:
+
+```text
+main.gs
+rules.gs
+ruleUtils.gs
+gmailUtils.gs
+organizer.gs
+cleanup.gs
+markRead.gs
+anomalyDetector.gs
+nativeFilterSync.gs
+nativeFilterAudit.gs
+suggestNextRule.gs
+```
 
 ### 3. Enable the Gmail API service
 
@@ -237,6 +259,46 @@ KEEP.FOREVER
 
 does not perform automatic retention cleanup for that rule.
 
+## Automatic Read Status
+
+Read-status management is optional and independent of Inbox archiving and email retention.
+
+Add `readAfterDays` to a rule's optional configuration object:
+
+```javascript
+rule(
+  "Store Receipts",
+  'from:orders@example.com "order confirmation"',
+  "Receipts/Store",
+  INBOX.SKIP,
+  KEEP.FOREVER,
+  {
+    readAfterDays: READ.D7
+  }
+)
+```
+
+Available presets:
+
+```javascript
+READ.IMMEDIATE // 0 days
+READ.D1        // 1 day
+READ.D7        // 7 days
+READ.D14       // 14 days
+READ.D30       // 30 days
+```
+
+The property can also be set to a non-negative integer, such as `readAfterDays: 10`.
+
+- Omit `readAfterDays`, or set it to `null`, to leave read status unchanged.
+- `0` marks matching unread messages as read on the next maintenance run.
+- A positive value marks matching unread messages as read once they are older than that number of days.
+- Messages are processed individually, so other messages in the same conversation are not marked as read.
+- Rules with `knownFormats` only process messages matching those recognized formats.
+- Processing is limited to 500 messages per rule per execution. Remaining messages are handled by later scheduled runs.
+
+The operation only removes Gmail's `UNREAD` label. It does not archive or delete messages.
+
 ## Known Formats
 
 Some senders produce multiple kinds of email. A broad sender rule can therefore optionally define the specific message formats that are safe for automatic processing.
@@ -292,7 +354,7 @@ In the Apps Script editor:
 
 The first run may do considerably more work than later runs because existing mail needs to be reconciled with the configured rules.
 
-Review your rules carefully before running the project against an important Gmail account. Depending on the configuration, the maintenance process can archive messages, move messages to Trash, create filters, and remove labels previously managed by the project.
+Review your rules carefully before running the project against an important Gmail account. Depending on the configuration, the maintenance process can archive messages, mark messages as read, move messages to Trash, create filters, and remove labels previously managed by the project.
 
 ## Scheduled Maintenance
 
@@ -327,6 +389,8 @@ Anomaly detection
 Email organization
         ↓
 Lifecycle cleanup
+        ↓
+Read-status cleanup
         ↓
 Native filter audit
         ↓
