@@ -17,8 +17,9 @@
  *   2. Check for unknown message formats.
  *   3. Apply current RULES labels.
  *   4. Apply archive and retention policies.
- *   5. Audit native Gmail filters.
- *   6. Suggest an uncovered sender for a future rule.
+ *   5. Mark old messages as read where configured.
+ *   6. Audit native Gmail filters.
+ *   7. Suggest an uncovered sender for a future rule.
  *
  * Each stage runs independently. A failure in one subsystem
  * is logged but does not prevent the remaining stages from
@@ -47,6 +48,11 @@ function runMaintenance() {
   runMaintenanceStep(
     "Lifecycle cleanup",
     cleanupEmails
+  );
+
+  runMaintenanceStep(
+    "Read-status cleanup",
+    markOldMessagesAsRead
   );
 
   runMaintenanceStep(
