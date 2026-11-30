@@ -125,6 +125,7 @@ ruleUtils.gs
 gmailUtils.gs
 organizer.gs
 cleanup.gs
+markRead.gs
 anomalyDetector.gs
 nativeFilterSync.gs
 nativeFilterAudit.gs
@@ -135,21 +136,6 @@ Copy the corresponding source from this repository into each file.
 
 The default `Code.gs` file can be deleted.
 
-The project files now include:
-
-```text
-main.gs
-rules.gs
-ruleUtils.gs
-gmailUtils.gs
-organizer.gs
-cleanup.gs
-markRead.gs
-anomalyDetector.gs
-nativeFilterSync.gs
-nativeFilterAudit.gs
-suggestNextRule.gs
-```
 
 ### 3. Enable the Gmail API service
 
