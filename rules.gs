@@ -66,6 +66,19 @@ const KEEP = {
   FOREVER: null
 };
 
+/*
+ * Optional read-status durations.
+ *
+ * Omit readAfterDays from a rule to leave read status alone.
+ */
+const READ = {
+  IMMEDIATE: 0,
+  D1: 1,
+  D7: 7,
+  D14: 14,
+  D30: 30
+};
+
 
 /*
  * ============================================================
@@ -141,7 +154,12 @@ const RULES = [
     'from:orders@example.com "order confirmation"',
     "Receipts/Store",
     INBOX.SKIP,
-    KEEP.FOREVER
+    KEEP.FOREVER,
+    {
+      // Keep receipts permanently, but clear them from the
+      // unread list after seven days.
+      readAfterDays: READ.D7
+    }
   ),
 
 
